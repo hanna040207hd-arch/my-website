@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>What to Eat Today?</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: sans-serif;
+    }
+
+    header {
+      height: 143px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      border-bottom: 4px solid rgb(255, 157, 244);
+      background: #ffff54;
+    }
+
+    .logo img {
+  height: 100px; /* 헤더 높이 143px에 맞게 조절 */
+  width: auto;
+  object-fit: contain;
+}
+
+    .nav-button img {
+  /* 버튼 크기 조절 */
+  height: auto;
+  transition: opacity 0.3s ease;
+}
+
+/* 버튼 그룹 정렬 */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 40px; /* 버튼 간격 */
+  justify-content: flex-end;
+}
+
+/* 각 버튼에 hover 시 이미지 변경 */
+#main-btn:hover img {
+  content: url('main-hover.png');
+}
+
+
+
+/* 현재 페이지가 main인 경우 메인 버튼 핑크로 */
+body[data-page="main"] #main-btn img {
+  content: url('main-hover.png');
+}
+
+/* 현재 페이지가 recipe인 경우 레시피 버튼 핑크로 */
+
+
+/* 현재 페이지가 about인 경우 어바웃 버튼 핑크로 */
+body[data-page="about"] #about-btn img {
+  content: url('about-hover.png');
+}
+    
+    html, body {
+      margin: 0;
+      padding: 0;
+      
+      
+    }
+    canvas {
+      display: block;
+    }
+  
+#sunCanvas {
+  position: absolute;
+  top: 143px;
+  left: 0;
+  width: 100vw;
+  height: 857px;
+  z-index: 0;
+}
+
+    .character-container {
+  position: absolute;
+  top: 70%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 80px; /* 캐릭터 사이 간격 조정 */
+  z-index: 10; /* 비보다 위에 오게 */
+  pointer-events: auto;
+  align-items: flex-end;
+}
+
+.character-container img {
+  width: 425px;
+  height: auto;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.character-container img:hover {
+  transform: scale(1.05);
+}
+.char {
+  height: auto;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  object-fit: contain;
+}
+.mood-heading {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  font-size: 70px;
+  font-weight: bold;
+  color: #64ff91;
+  -webkit-text-stroke: 2px black;
+  margin-top: 120px;
+  margin-bottom: 60px;
+}
+.pink-box {
+  position: absolute;
+  top: 1000px;
+  left: 0;
+  width: 100%;
+  height: 90px;
+  background-color: #ff44f7;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.scrolling-text {
+  white-space: nowrap;
+  font-size: 50px;
+  font-weight: bold;
+  animation: scroll-left 15s linear infinite;
+  color: black;
+  padding-left: 100%;
+}
+
+@keyframes scroll-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+
+.may-heading {
+  margin-top: 800px;
+  text-align: center;
+  font-size: 80px;
+  font-weight: bold;
+  color: #ff44f7;
+  z-index: 100;
+  -webkit-text-stroke: 2px black;
+}
+
+
+
+.may-calendar .line {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1000px;
+  background-color: black;
+  z-index: 30;
+}
+.may-calendar {
+  position: relative;
+  height: 1000px;
+  width: 1728px; /* 288 * 6 */
+  margin: 100px auto;
+ 
+  z-index: 1;
+}
+
+
+
+/* 세로선 */
+.v-line {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1000px;
+  background-color: black;
+  z-index: 30;
+}
+
+.v-line:nth-child(1) { left: 0px; }
+.v-line:nth-child(2) { left: 247px; }
+.v-line:nth-child(3) { left: 494px; }
+.v-line:nth-child(4) { left: 741px; }
+.v-line:nth-child(5) { left: 988px; }
+.v-line:nth-child(6) { left: 1235px; }
+.v-line:nth-child(7) { left: 1482px; }
+.v-line:nth-child(8) { left: 1728px; }
+/* 가로선 */
+.h-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: black;
+}
+
+.h-line:nth-of-type(9)  { top: 0px; }
+.h-line:nth-of-type(10) { top: 200px; }
+.h-line:nth-of-type(11) { top: 400px; }
+.h-line:nth-of-type(12) { top: 600px; }
+.h-line:nth-of-type(13) { top: 800px; }
+.h-line:nth-of-type(14) { top: 1000px; }
+
+.day-label {
+  position: absolute;
+  font-size: 24px;
+  font-weight: bold;
+  color: black;
+}
+
+.date-label {
+  position: absolute;
+  font-size: 20px;
+  color: #444;
+}
+
+
+.weekday-row {
+  display: flex;
+  justify-content: space-between;
+  width: 1728px;
+  margin: 0 auto;
+  margin-bottom: -90px;
+  padding-top: 50px;
+}
+
+.weekday-label {
+  
+  width: 247px; /* 칸 하나 너비에 맞게 */
+  text-align: center;
+  font-size: 28px;
+  font-weight: 800;
+  color: black;
+}
+.date-label {
+  position: absolute;
+  font-size: 22px;
+  color: black;
+  font-weight: 500;
+  padding: 6px 10px;
+  z-index: 50;
+}
+
+.pink-bottom-box {
+  position: relative;
+  width: 100%;
+  height: 1000px; /* 너가 직접 조절해도 돼 */
+  background-color: #ff44f7;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: -100px; /* 달력 바로 밑에 붙이기 */
+  z-index: 1;
+}
+.rotating-star {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(0deg);
+  width: 800px;
+  height: 800px;
+  animation: spin 10s linear infinite;
+}
+
+
+@keyframes spin {
+  0%   { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.sale-tag {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  
+  height: auto;
+  z-index: 10;
+}
+.bottom-banner {
+  position: absolute;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.bottom-banner img {
+  width: auto;
+  height: auto;
+  max-width: none;
+}
+
+.centered-tomato {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  width: auto;
+  height: auto;
+}
+.calendar-bg-wrapper {
+  position: relative;
+  height: 1290px; /* 또는 달력 높이에 맞춰서 */
+  z-index: 0;
+}
+
+.calendar-bg {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: -1; /* 완전 배경 뒤에 */
+}
+
+
+
+
+
+
+
+
+  </style>
+</head>
+
+<body>
+
+    <!-- canvas를 페이지 최상단에 고정 -->
+<canvas id="sunCanvas"></canvas>
+<body data-page="main"></body>
+<header>
+  <div class="logo">
+    <img src="your-logo.png" alt="Logo" />
+  </div>
+  
+  <nav>
+     <nav class="nav-bar">
+      
+        <nav class="nav-bar">
+          <a href="mainsun.html" class="nav-button" id="main-btn">
+            <img src="main-button.png" alt="Main" />
+          </a>
+      
+    
+        <!--<a href="about.html" class="nav-button" id="about-btn">
+        <img src="about-button.png" alt="About" />-->
+      </a>
+    </nav>
+  </nav>
+</header>
+
+<main>
+  <div class="mood-heading">오늘의 기분은 어떤가요?</div>
+
+  <div class="character-container" >
+    <a href="recommend sun.html?mood=happy&date=18" onclick="saveMood('happy')">
+      <img src="happy.png" alt="happy character" />
+    </a>
+    <a href="recommend sun.html?mood=sad&date=18" onclick="saveMood('sad')">
+      <img src="sad.png" alt="sad character" />
+    </a>
+    <a href="recommend sun.html?mood=angry&date=18" onclick="saveMood('angry')">
+      <img src="angry.png" alt="angry character" />
+    </a>
+  </div>
+  <div class="pink-box">
+    <div class="scrolling-text">
+      오늘의 기분을 고르면 날씨에 따라서 간단히 해먹을 수 있는 음식을 추천해 드려요&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+      오늘의 기분을 고르면 날씨에 따라서 간단히 해먹을 수 있는 음식을 추천해 드려요   
+    </div>
+   
+    
+  </div>
+
+  <div class="calendar-bg-wrapper">
+    <img class="calendar-bg" src="calendar-background.png" />
+  <div class="may-heading">june</div>
+ 
+  <div class="weekday-row">
+    <div class="weekday-label">SUN</div>
+    <div class="weekday-label">MON</div>
+    <div class="weekday-label">TUE</div>
+    <div class="weekday-label">WED</div>
+    <div class="weekday-label">THU</div>
+    <div class="weekday-label">FRI</div>
+    <div class="weekday-label">SAT</div>
+  </div>
+  <div class="may-calendar">
+   
+  <!-- 세로선 -->
+<div class="v-line" style="left: 0px;"></div>
+<div class="v-line" style="left: 247px;"></div>
+<div class="v-line" style="left: 494px;"></div>
+<div class="v-line" style="left: 741px;"></div>
+<div class="v-line" style="left: 988px;"></div>
+<div class="v-line" style="left: 1235px;"></div>
+<div class="v-line" style="left: 1482px;"></div>
+<div class="v-line" style="left: 1720px;"></div>
+
+<!-- 가로선 -->
+<div class="h-line" style="top: 0px;"></div>
+<div class="h-line" style="top: 200px;"></div>
+<div class="h-line" style="top: 400px;"></div>
+<div class="h-line" style="top: 600px;"></div>
+<div class="h-line" style="top: 800px;"></div>
+<div class="h-line" style="top: 1000px;"></div>
+
+<!-- 날짜 (📅 2025년 6월 시작: 일요일부터) -->
+<div class="date-label" style="top: 0px; left: 0px;">1</div>
+<div class="date-label" style="top: 0px; left: 247px;">2</div>
+<div class="date-label" style="top: 0px; left: 494px;">3</div>
+<div class="date-label" style="top: 0px; left: 741px;">4</div>
+<div class="date-label" style="top: 0px; left: 988px;">5</div>
+<div class="date-label" style="top: 0px; left: 1235px;">6</div>
+<div class="date-label" style="top: 0px; left: 1482px;">7</div>
+
+<div class="date-label" style="top: 200px; left: 0px;">8</div>
+<div class="date-label" style="top: 200px; left: 247px;">9</div>
+<div class="date-label" style="top: 200px; left: 494px;">10</div>
+<div class="date-label" style="top: 200px; left: 741px;">11</div>
+<div class="date-label" style="top: 200px; left: 988px;">12</div>
+<div class="date-label" style="top: 200px; left: 1235px;">13</div>
+<div class="date-label" style="top: 200px; left: 1482px;">14</div>
+
+<div class="date-label" style="top: 400px; left: 0px;">15</div>
+<div class="date-label" style="top: 400px; left: 247px;">16</div>
+<div class="date-label" style="top: 400px; left: 494px;">17</div>
+<div class="date-label" style="top: 400px; left: 741px;">18</div>
+<div class="date-label" style="top: 400px; left: 988px;">19</div>
+<div class="date-label" style="top: 400px; left: 1235px;">20</div>
+<div class="date-label" style="top: 400px; left: 1482px;">21</div>
+
+<div class="date-label" style="top: 600px; left: 0px;">22</div>
+<div class="date-label" style="top: 600px; left: 247px;">23</div>
+<div class="date-label" style="top: 600px; left: 494px;">24</div>
+<div class="date-label" style="top: 600px; left: 741px;">25</div>
+<div class="date-label" style="top: 600px; left: 988px;">26</div>
+<div class="date-label" style="top: 600px; left: 1235px;">27</div>
+<div class="date-label" style="top: 600px; left: 1482px;">28</div>
+
+<div class="date-label" style="top: 800px; left: 0px;">29</div>
+<div class="date-label" style="top: 800px; left: 247px;">30</div>
+
+  <!-- 달력 바로 아래에 추가 -->
+
+  
+</div>
+
+ 
+ <div class="pink-bottom-box">
+  
+  <img src="backround-star.png" alt="rotating star" class="rotating-star" />
+  <img src="tomato.png" alt="tomato" class="centered-tomato" />
+  <img src="sale-tepy.png" class="sale-tag" alt="SALE">
+  <div class="bottom-banner">
+    <img src="recomed-sentens.png" alt="추천 문구" />
+  </div>
+</div>
+
+
+
+
+      
+
+
+
+
+
+
+
+
+  <script>
+ const canvas = document.getElementById("sunCanvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = 857;
+
+const centerX = canvas.width / 2;
+const centerY = canvas.height + 200;
+const radius = 500;
+const lineCount = 60;
+
+let mouse = { x: -1000, y: -1000 };
+
+window.addEventListener("mousemove", (e) => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+});
+
+const lines = [];
+
+for (let i = 0; i < lineCount; i++) {
+  const angle = Math.PI + (i / lineCount) * Math.PI;
+  lines.push({
+    angle,
+    baseLength: 400,
+    currentLength: 400,
+    animationPhase: 0,
+    animating: false
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height); // 캔버스를 제일 먼저 비워야 함
+
+  // 원 테두리 먼저
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, radius, Math.PI, 2 * Math.PI);
+  ctx.strokeStyle = "black";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // 선들 그리기
+  for (let line of lines) {
+    const x1 = centerX + Math.cos(line.angle) * radius;
+    const y1 = centerY + Math.sin(line.angle) * radius;
+
+    const xEnd = centerX + Math.cos(line.angle) * (radius + line.baseLength);
+    const yEnd = centerY + Math.sin(line.angle) * (radius + line.baseLength);
+    const dx = xEnd - mouse.x;
+    const dy = yEnd - mouse.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < 300) {
+      line.animating = true;
+      ctx.strokeStyle = "red";
+    } else {
+      ctx.strokeStyle = "black";
+    }
+
+    if (line.animating) {
+      line.animationPhase += 0.05;
+      const wave = Math.sin(line.animationPhase) * 100;
+      line.currentLength = line.baseLength + wave;
+
+      if (line.animationPhase > Math.PI * 2) {
+        line.animationPhase = 0;
+        line.animating = false;
+      }
+    }
+
+    const x2 = centerX + Math.cos(line.angle) * (radius + line.currentLength);
+    const y2 = centerY + Math.sin(line.angle) * (radius + line.currentLength);
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.lineWidth = 1; // 선 두께를 3픽셀로 설정
+    ctx.stroke();
+  }
+
+  requestAnimationFrame(draw);
+}
+
+draw();
+
+
+  // 리사이즈 대응
+  window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = 857;
+    draw();
+  });
+    //const today = new Date();
+  //const date = today.getDate(); // 오늘 날짜 (1~31)
+  
+  // ✅ 오늘 날짜 불러오기
+  let today = new Date();
+  let date = today.getDate(); // 1~31
+
+  // ✅ 실험용 날짜 설정 (주석 해제해서 강제 테스트 가능)
+   //date = 22;
+
+  const moodImageSrc = {
+    happy: 'happy.png',
+    sad: 'sad.png',
+    angry: 'angry.png'
+  };
+
+  // ✅ 감정 저장 함수 (중복 가능)
+  function saveMood(mood) {
+    const key = `mood-${date}`;
+    const previous = localStorage.getItem(key);
+
+    if (previous) {
+      alert(`${date}일의 감정이 다시 선택되었습니다 😊`);
+    } else {
+      alert(`${date}일 감정이 저장되었어요!`);
+    }
+
+    localStorage.setItem(key, mood);
+    location.reload(); // 새로고침해서 달력에 반영
+  }
+
+  // ✅ 감정 이미지 달력에 표시 (1~31일 반복)
+  for (let d = 1; d <= 31; d++) {
+    const mood = localStorage.getItem(`mood-${d}`);
+    if (mood && moodImageSrc[mood]) {
+      const cellWidth = 247;
+      const cellHeight = 200;
+      const colStart = 0; // 6월 1일 목요일
+      const position = colStart + (d - 1);
+      const row = Math.floor(position / 7);
+      const col = position % 7;
+
+      const left = col * cellWidth;
+      const top = row * cellHeight;
+
+      const img = document.createElement('img');
+      img.src = moodImageSrc[mood];
+      img.style.position = 'absolute';
+      img.style.left = `${left + 20}px`;
+      img.style.top = `${top + 20}px`;
+      img.style.width = '180px';
+      img.style.height = 'auto';
+      img.style.zIndex = 60;
+      img.addEventListener("click", () => {
+        if (d === 4) {
+          window.location.href = `recommend sun.html?mood=sad&date=4`;
+        } else if (d === 10) {
+          window.location.href = `recommend sun.html?mood=happy&date=10`;
+        } else {
+          window.location.href = `recommend sun.html?mood=${mood}&date=${d}`;
+        }
+      });
+      document.querySelector('.may-calendar').appendChild(img);
+    }
+  }
+
+  // 4일에 슬픈 감정이 저장되어 있지 않을 때만 캐릭터 추가
+  if (!localStorage.getItem('mood-4')) {
+    const sadCharacter = document.createElement('img');
+    sadCharacter.src = 'sad.png';
+    sadCharacter.style.position = 'absolute';
+    sadCharacter.style.left = '741px';  // 4일 위치
+    sadCharacter.style.top = '20px';    // 첫 번째 줄
+    sadCharacter.style.width = '180px';
+    sadCharacter.style.height = 'auto';
+    sadCharacter.style.zIndex = 60;
+    sadCharacter.style.cursor = 'pointer';
+    sadCharacter.addEventListener("click", () => {
+      window.location.href = 'recommend sun.html.html?mood=sad&date=4';
+    });
+    document.querySelector('.may-calendar').appendChild(sadCharacter);
+  }
+
+
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오늘 뭐 먹지? - 추천</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: sans-serif;
+    }
+
+    /* 헤더 */
+    header {
+      height: 143px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 40px;
+      border-bottom: 5px solid black;
+    }
+    .nav-button img {
+  /* 버튼 크기 조절 */
+  height: auto;
+  transition: opacity 0.3s ease;
+}
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 40px; /* 버튼 간격 */
+  justify-content: flex-end;
+}
+#main-btn:hover img {
+  content: url('main-hover.png');
+}
+
+    /* 레이아웃 */
+    .main-layout {
+      display: flex;
+      height: calc(100vh - 143px);
+    }
+
+    .left-pane {
+      width: 472px;
+      padding: 40px;
+      box-sizing: border-box;
+    }
+
+    .divider {
+  position: absolute;
+  top: 143px; /* 헤더 바로 밑부터 시작 */
+  left: 472px; /* 왼쪽 pane 너비만큼 떨어진 위치 */
+  width: 1px;
+  height:4400px; /* 또는 예: 2000px 정도로 고정도 가능 */
+  background-color: black;
+}
+
+
+    .right-pane {
+      flex-grow: 1;
+      padding: 40px;
+      box-sizing: border-box;
+    }
+
+    /* difficulty, nutrient 공통 스타일 */
+    .difficulty-label,
+    .nutrient-label {
+      width: 167px;
+      height: 52px;
+      background-color: #64ff91;
+      border: 2.6px solid black;
+      border-radius: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 500;
+    }
+
+    .difficulty-block {
+      margin-left: 30px;
+      margin-top: 30px;
+    }
+
+    .difficulty-label {
+      margin-bottom: 16px;
+    }
+
+    .nutrient-label {
+      margin-top: 94px;
+    }
+
+    .star-line {
+      margin-bottom: 8px;
+    }
+
+    .star {
+      font-size: 40px;
+      color: #aaa;
+      margin-right: 5px;
+    }
+
+    .star.filled {
+      color: #ff44f7;
+    }
+    .nutrient-info {
+  margin-top: 28px;
+  font-size: 33px;
+  line-height: 49.2px; /* 줄 간격 37pt = 약 49.2px */
+}
+
+.recommend-heading {
+  position: absolute;
+  left: 850px;
+  top: 243px;
+  font-size: 70px;
+  font-weight: bold;
+}
+
+.dish-name {
+  position: absolute;
+  left: 750px;
+  top: calc(243px + 121px); /* 추천 텍스트 + 121px 아래 */
+  font-size: 100px; /* 94pt */
+  color: #64ff91;
+  -webkit-text-stroke: 4px black; /* 스트로크 3pt ≈ 4px */
+  font-weight: bold;
+}
+.dish-image {
+  position: absolute;
+  left: 870px;
+  top: calc(290px + 121px + 150px); /* 텍스트 위치 + 간격 */
+  width: 500px; /* 원하는 크기로 조절 가능 */
+  height: auto; /* 비율 유지 */
+  border-radius: 16px; /* 둥글게 처리 (선택사항) */
+  
+}
+.pink-section {
+  position: absolute;
+  top: 1256px;
+  left: 0;
+  width: 100%; /* 화면에 꽉 차게 */
+  padding-left: 473px; /* 왼쪽 여백을 padding으로 처리 */
+  box-sizing: border-box;
+}
+.pink-box {
+  width: 100%;
+  max-width: 1444px;
+  height: 142px;
+  background-color: #ff44f7;
+  display: flex;
+  align-items: center;
+  padding-left: 30px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.pink-box p {
+  margin: 0;
+  font-size: 65px;
+  color: black;
+  line-height: 1.1;
+  font-weight: normal;
+}
+
+.pink-followup-image {
+  width: 100%;       /* 부모 박스와 동일한 너비 */
+  height: auto;
+  display: block;
+  margin-top: 0;
+}
+.ingredient-section {
+  position: absolute;
+  top:2350px; 
+  left: 490px;
+  width: 100%;
+  max-width: 1230px;
+  box-sizing: border-box;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.ingredient-toggle {
+  background: none;
+  border: none;
+  font-size: 50px;             /* 73pt */
+  font-weight: bold;
+  color: #64ff91;              /* 연두색 채움 */
+  -webkit-text-stroke: 2px black; /* 스트로크 3pt */
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+}
+
+
+.ingredient-box {
+  display: none; /* 처음엔 숨김 */
+  margin-top: 20px;
+  padding: 20px;
+  background-color: #ffffff;
+  border: 1px solid #ffffff;
+}
+.ingredient-line {
+  height: 1px;
+  left: 800px; 
+  background-color: black;
+  width: 100%;
+  margin-top: 20px; /* 기본 위치: 텍스트 아래 20px */
+  margin-left: -18px;
+  transition: margin-top 0.3s ease;
+}
+.ingredient-list {
+  display: flex;
+  gap: 35px;
+  margin-top: 20px;
+  flex-wrap: nowrap; /* 혹시 화면 줄어들면 줄바꿈 */
+}
+.ingredient-box img {
+  margin-right: 15px; /* 이미지 간 간격 */
+}
+/* 각 재료 카드 */
+.ingredient-card {
+  width: 257px;
+  text-align: center;
+}
+
+/* 이미지 정렬 */
+.ingredient-card img {
+  width: 100%;
+  display: block;
+  margin: 0 auto;
+}
+
+/* 재료 이름 텍스트 */
+.ingredient-card p {
+  margin-top: 10px;
+  font-size: 20px;
+  font-weight: 500;
+  color: #000;
+}
+.ingredient-description {
+  font-size: 20px;
+  line-height: 1.7;
+  margin-top: 30px;
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 10px;
+  border: 1px solid #ffffff;
+  max-width: 700px;
+}
+
+.ingredient-description p {
+  margin: 0 0 10px 0;
+}/* 🧾 레시피 토글 구조 */
+
+.recipe-section {
+  position: absolute;
+  margin-top: 40px; /* 그냥 약간의 간격만 주기 */
+  left: 490px;
+  top: 2420px;           /* 필요 없으면 제거 */
+  width: 100%;
+  max-width: 1230px;
+  box-sizing: border-box;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.recipe-toggle {
+  background: none;
+  border: none;
+  font-size: 50px;             /* 73pt */
+  font-weight: bold;
+  color: #64ff91;              /* 연두색 채움 */
+  -webkit-text-stroke: 2px black; /* 스트로크 3pt */
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+}
+
+.recipe-box {
+  display: none;
+  margin-top: 20px;
+  padding: 20px;
+  background-color: #fff;
+  border: 1px solid #fff;
+  max-width: 1230px; /* ← 추가!! */
+  box-sizing: border-box;
+}
+
+.recipe-line {
+  height: 1px;
+  background-color: black;
+  width: 100%;
+  max-width: 1230px; 
+  margin-top: 20px;
+  margin-left: -18px;
+}
+.recipe-step {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    font-size: 20px;
+    line-height: 1.6;
+  }
+
+  .step-circle {
+    min-width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: black;
+    color: white;
+    font-weight: bold;
+    text-align: center;
+    line-height: 32px;
+    margin-right: 12px;
+    font-size: 18px;
+    font-family: sans-serif;
+  }
+
+  .step-text {
+    flex: 1;
+  }
+  .recommend-stamp {
+  position: absolute;
+  top: 160px;    /* 💡 여기 값은 너가 직접 조절! */
+  left: 500px;   /* 💡 여기 값도 직접 조절하면서 위치 맞추기 */
+  width: 400px;  /* 원본 비율 유지 */
+  height: auto;
+  z-index: -1;   /* 텍스트보다 위에 보이게 */
+}
+.bg-image {
+  position: absolute;
+  top: 143px; /* 헤더 아래 */
+  left: 472px; /* 오른쪽 pane 위치 */
+  width: calc(100% - 472px);
+  height: 1000px; /* 원하는 높이로 조정 가능 */
+  object-fit: cover;
+  z-index: -20; /* 콘텐츠 뒤로 가게 */
+  pointer-events: none;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  </style>
+</head>
+<body>
+
+  <!-- 헤더 -->
+  <header>
+    <div class="logo"></div>
+    <nav>
+      <nav class="nav-bar">
+       <body data-page="main">
+         <nav class="nav-bar">
+           <a href="mainpige copy 4.html" class="nav-button" id="main-btn">
+             <img src="main-button.png" alt="Main" />
+           </a>
+    
+         </nav>
+     </nav>
+  </header>
+
+  <!-- 본문 -->
+  <div class="main-layout">
+
+    <!-- 왼쪽 -->
+    <div class="left-pane">
+      <div class="difficulty-block">
+        <!-- difficulty -->
+        <div class="difficulty-label">difficulty</div>
+
+        <!-- 별 그룹 -->
+        <div class="star-line"><span class="star">★</span></div>
+        <div class="star-line"><span class="star">★</span><span class="star">★</span></div>
+        <div class="star-line">
+          <span class="star filled">★</span>
+          <span class="star filled">★</span>
+          <span class="star filled">★</span>
+        </div>
+        <div class="star-line">
+          <span class="star">★</span><span class="star">★</span>
+          <span class="star">★</span><span class="star">★</span>
+        </div>
+        <div class="star-line">
+          <span class="star">★</span><span class="star">★</span>
+          <span class="star">★</span><span class="star">★</span>
+          <span class="star">★</span>
+        </div>
+
+        <!-- nutrient -->
+        <div class="nutrient-label">nutrient</div>
+        <div class="nutrient-info">
+          <p>서빙 사이즈1 인분 (200 g)<br>
+          서브 당<br>
+          열량: 128 kcal<br>
+          탄수화물: 6.38g<br>
+          설탕당: 1.78g<br>
+          단백질: 8.17g<br>
+          지방: 8.09g<br>
+          포화지방: 2.115g<br>
+          다불포화지방: 2.156g<br>
+          불포화 지방: 3.167g<br>
+          콜레스테롤: 18mg<br>
+          식이섬유: 1.4g<br>
+          나트륨: 477mg<br>
+          칼륨: 336mg</p>
+        </div>
+      </div>
+    </div>
+    
+
+
+
+    <!-- 중앙 세로선 -->
+    <div class="divider"></div>
+
+    <!-- 오른쪽 -->
+    <div class="right-pane">
+      <!-- "오늘의 추천음식은..." 텍스트 앞에 이거 추가 -->
+      <img src="완전 추천.png" class="recommend-stamp" alt="완전추천" />
+      <img src="돼김 배경.png" class="bg-image" alt="배경이미지">
+        <h1 class="recommend-heading">오늘의 추천음식은...</h1>
+        <h2 class="dish-name">돼지고기 김치찌개</h2>
+        <img src="kimchi-stew.jpg" alt="돼지고기 김치찌개" class="dish-image">
+        
+<div class="pink-section">
+  <div class="pink-box">
+    <p>
+      추적 추적 비오는 날에는 속이 확 풀리는<br>
+      얼큰함으로 든든하게...
+    </p>
+  </div>
+
+  <img src="rainy-spicy.jpg" alt="얼큰한 음식" class="pink-followup-image">
+</div>
+
+        
+      </div>
+      
+      <!-- 여기에 재료 리스트, 레시피 설명 등 넣으면 됨 -->
+     
+    </div>
+
+<!-- 재료 섹션 -->
+<div class="ingredient-section" id="ingredientSection">
+  <button class="ingredient-toggle" onclick="toggleIngredients()">
+    재료 <span id="arrow">▼</span>
+  </button>
+  <div class="ingredient-content" id="ingredientContent">
+    <div class="ingredient-box" id="ingredientBox">
+      <div class="ingredient-list">
+        <div class="ingredient-card">
+          <img src="kimchi.png" alt="배추김치">
+          <p>배추김치</p>
+        </div>
+        <div class="ingredient-card">
+          <img src="pork.png" alt="돼지고기">
+          <p>돼지고기</p>
+        </div>
+        <div class="ingredient-card">
+          <img src="tofu.png" alt="두부">
+          <p>두부</p>
+        </div>
+        <div class="ingredient-card">
+          <img src="greenonion.png" alt="대파">
+          <p>대파</p>
+        </div>
+      </div>
+      
+    
+      <div class="ingredient-description">
+        <p>● <strong>기본재료</strong> (3~4인분)</p>
+        <p>돼지고기(앞다리살 또는 목살) 300g<br>
+           배추김치 1/4포기<br>
+           두부 1/2모<br>
+           대파 1/2대
+        </p>
+      
+        <br>
+      
+        <p>● <strong>국물 재료</strong></p>
+        <p>다시마 멸치물 3컵<br>
+           고춧가루 1큰술<br>
+           김치국물 1/2컵<br>
+           돼지고기 양념
+        </p>
+      
+        <br>
+      
+        <p>● <strong>돼지고기 양념</strong></p>
+        <p>맛술 2큰술<br>
+           다진마늘 1작은술<br>
+           소금 1/4작은술<br>
+           생강가루 약간<br>
+           후추 약간
+        </p>
+      </div>
+      
+    </div>
+    <div class="ingredient-line" id="ingredientLine"></div>
+  </div>
+</div>
+
+<!-- 🧾 레시피 섹션 -->
+<div class="recipe-section" id="recipeSection">
+  <button class="recipe-toggle" onclick="toggleRecipe()">
+    레시피 <span id="recipe-arrow">▼</span>
+  </button>
+  <div class="recipe-content" id="recipeContent">
+    <div class="recipe-box" id="recipeBox">
+      <div class="recipe-step">
+        <div class="step-circle">1</div>
+        <div class="step-text">돼지고기는 먹기 좋게 썰어 고기양념에 밑간하여 15분 정도 재워주세요.</div>
+      </div>
+      
+      <div class="recipe-step">
+        <div class="step-circle">2</div>
+        <div class="step-text">배추김치와 두부는 먹기 좋게 썰고, 대파는 어슷하게 썰어 주세요.</div>
+      </div>
+      
+      <div class="recipe-step">
+        <div class="step-circle">3</div>
+        <div class="step-text">냄비에 약간의 기름을 두르고 돼지고기를 넣어 2분 정도 볶아 표면이 살짝 익으면, 김치를 넣어 3~4분 정도 더 볶아준 후 국물재료 넣어 15분 정도 끓여주세요.</div>
+      </div>
+      
+      <div class="recipe-step">
+        <div class="step-circle">4</div>
+        <div class="step-text">두부와 대파를 넣고 2분 정도 더 끓이다가 불을 꺼주세요.</div>
+      </div>
+      
+      <div class="recipe-step">
+        <div class="step-circle">5</div>
+        <div class="step-text">기호에 따라 소금으로 간을 조절해 맛있게 즐겨주세요.</div>
+      </div>
+    </div>
+    <div class="recipe-line" id="recipeLine"></div>
+  </div>
+</div>
+
+
+
+  <script>
+    function toggleIngredients() {
+      const box = document.getElementById("ingredientBox");
+      const arrow = document.getElementById("arrow");
+      const line = document.getElementById("ingredientLine");
+      const recipe = document.getElementById("recipeSection");
+  
+      const isClosed = box.style.display === "none" || box.style.display === "";
+  
+      if (isClosed) {
+        box.style.display = "block";
+        arrow.textContent = "▲";
+        line.style.marginTop = "20px"; // 재료박스 밑에 붙게
+        
+        setTimeout(() => {
+      const ingredientBottom = box.getBoundingClientRect().bottom;
+      const offsetFromTop = window.scrollY + ingredientBottom;
+      recipe.style.top = offsetFromTop + 40 + "px"; // 아래 여백 40px
+    }, 10);
+      } else {
+        // ✅ 닫을 때 먼저 위치 원위치로 복귀
+        recipe.style.top = "2420px"; // ← 너가 원하는 기본 위치
+        box.style.display = "none";
+        arrow.textContent = "▼";
+        line.style.marginTop = "20px";
+      }
+    }
+    // 🧾 레시피 토글 함수
+function toggleRecipe() {
+  const box = document.getElementById("recipeBox");
+  const arrow = document.getElementById("recipe-arrow");
+  const line = document.getElementById("recipeLine");
+
+  const isClosed = box.style.display === "none" || box.style.display === "";
+
+  if (isClosed) {
+    box.style.display = "block";
+    arrow.textContent = "▲";
+    line.style.marginTop = "20px";
+  } else {
+    box.style.display = "none";
+    arrow.textContent = "▼";
+    line.style.marginTop = "20px";
+  }
+}
+
+  </script>
+  
+  
+</body>
+</html>
